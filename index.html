@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRDC Lookup</title>
+<meta name="apple-mobile-web-app-title" content="DRDC Lookup">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<meta name="robots" content="noindex">
+<style>
+  body { margin:0; font:18px -apple-system,system-ui,sans-serif; background:#f4f6f9; color:#1b1f24; text-align:center; }
+  .wrap { max-width:520px; margin:0 auto; padding:40px 24px; }
+  img { width:120px; height:120px; border-radius:26px; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+  a.btn { display:block; margin:28px 0; padding:18px; background:#1f4e8c; color:#fff; border-radius:14px; text-decoration:none; font-weight:600; font-size:20px; }
+  ol { text-align:left; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img src="apple-touch-icon.png" alt="">
+  <h1>Dream Center Lookup</h1>
+  <a class="btn" id="open" href="#">Open the app</a>
+  <h3>Put it on this iPad's home screen</h3>
+  <ol>
+    <li>Tap the <b>Share</b> button in Safari (square with an arrow).</li>
+    <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    <li>From now on, tap the <b>DRDC Lookup</b> icon to open the app.</li>
+  </ol>
+</div>
+<script>
+  var APP = 'https://script.google.com/macros/s/AKfycbxETFHfWi32DuQKmCBa7vUupJ94JmmSXKvSA8xBUVod5Fuhz32sHAe9KkF9cWH1Tea_aA/exec';
+  document.getElementById('open').href = APP;
+  // Opened from the home-screen icon: go straight to the app.
+  if (/[?&]go=1/.test(location.search)) { location.replace(APP); }
+  // Make "Add to Home Screen" save the address that jumps straight into the app.
+  else { history.replaceState(null, '', location.pathname + '?go=1'); }
+</script>
+</body>
+</html>
