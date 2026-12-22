@@ -29,6 +29,7 @@
   button { font:inherit; font-weight:700; min-height:54px; padding:12px 22px; border:0; border-radius:10px; background:var(--blue); color:#fff; width:100%; cursor:pointer; }
   button:disabled { opacity:.6; } button.alt { background:#fff; color:var(--blue); border:2px solid var(--blue); margin-top:12px; }
   #err { color:var(--err); font-weight:600; margin:0 0 12px; } #err:empty { display:none; }
+  .more { margin-top:10px; }
   .hp { position:absolute; left:-9999px; }
   #done { background:#fff; border-radius:12px; padding:28px 20px; text-align:center; }
   #done:focus { outline:none; }
@@ -63,8 +64,9 @@
   </div></fieldset>
 
   <fieldset><legend>Your household</legend><div class="grid">
-    <div><label class="req" for="adults">Adults, including you</label><input id="adults" type="number" min="1" max="30" inputmode="numeric"></div>
-    <div><label for="children">Children</label><input id="children" type="number" min="0" max="30" inputmode="numeric"></div>
+    <div class="wide"><label for="head">Head of household</label><input id="head" maxlength="120" autocomplete="off"><p class="hint" style="margin:4px 0 0">This is you unless you change it.</p></div>
+    <div><label class="req" for="adults">Adults, including you</label><select id="adults" data-n="1"></select><div class="more" id="adultsBox" hidden><label for="adultsMore">How many adults?</label><input id="adultsMore" type="number" min="13" max="99" inputmode="numeric"></div></div>
+    <div><label for="children">Children</label><select id="children" data-n="0"></select><div class="more" id="childrenBox" hidden><label for="childrenMore">How many children?</label><input id="childrenMore" type="number" min="13" max="99" inputmode="numeric"></div></div>
     <div><label for="housing">Housing</label><select id="housing"><option value="">Choose or skip</option><option value="Rent">Rent</option><option value="Rent (room only)">Rent a room</option><option value="Own">Own</option><option value="Unsheltered">No housing right now</option></select></div>
     <div><label for="income">Total monthly household income ($)</label><input id="income" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
   </div></fieldset>
@@ -110,10 +112,22 @@ document.querySelectorAll('select[data-o]').forEach(function (s) {
   s.add(new Option('Choose or skip', ''));
   s.dataset.o.split('|').forEach(function (o) { s.add(new Option(o, o)); });
 });
+document.querySelectorAll('select[data-n]').forEach(function (s) {
+  s.add(new Option('Choose', ''));
+  for (var i = +s.dataset.n; i <= 12; i++) s.add(new Option(i, i));
+  s.add(new Option('More than 12', 'more'));
+  s.onchange = function () { $(s.id + 'Box').hidden = s.value !== 'more'; if (s.value === 'more') $(s.id + 'More').focus(); };
+});
+/** Head of household follows the person's own name until they type a different one. Clearing it goes back to following. */
+var headTyped = false;
+function fillHead() { if (!headTyped) $('head').value = [$('first').value.trim(), $('last').value.trim()].filter(Boolean).join(' '); }
+['input', 'change'].forEach(function (ev) { $('first').addEventListener(ev, fillHead); $('last').addEventListener(ev, fillHead); });
+$('head').oninput = function () { headTyped = !!this.value.trim(); };
+$('head').onblur = fillHead;
 $('dob').max = new Date().toISOString().slice(0, 10);
 $('ethnicity').onchange = function () { $('ethBox').hidden = this.value !== 'Other'; };
 
-var FIELDS = ['first','middle','last','dob','gender','phone','email','street','street2','city','state','zip','county','optin','adults','children','housing','income','veteran','employed','education','disabled','immigrant','website'];
+var FIELDS = ['first','middle','last','dob','gender','phone','email','street','street2','city','state','zip','county','optin','head','adults','children','housing','income','veteran','employed','education','disabled','immigrant','website'];
 var rid = newId();
 function newId() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
 
@@ -126,8 +140,9 @@ function problem(d) {
   if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return ['email', 'Please check your email address.'];
   if (/Email|Both/.test(d.optin) && !d.email) return ['email', 'To hear from us by email, please enter your email address.'];
   if (/Text|Both/.test(d.optin) && !d.phone) return ['phone', 'To hear from us by text, please enter your phone number.'];
-  if (!/^\d+$/.test(d.adults) || +d.adults < 1 || +d.adults > 30) return ['adults', 'Please enter how many adults live with you, including you.'];
-  if (d.children && (!/^\d+$/.test(d.children) || +d.children > 30)) return ['children', 'Please check the number of children.'];
+  if (!d.adults) return ['adults', 'Please choose how many adults are in your household, including you.'];
+  if (!/^\d+$/.test(d.adults) || +d.adults < 1 || +d.adults > 99) return ['adultsMore', 'Please enter the number of adults.'];
+  if (d.children && (!/^\d+$/.test(d.children) || +d.children > 99)) return ['childrenMore', 'Please enter the number of children.'];
   if (d.income && (!/^\d+$/.test(d.income) || +d.income > 100000)) return ['income', 'Please enter your monthly income as a whole number.'];
   return null;
 }
@@ -138,6 +153,7 @@ $('f').onsubmit = function (e) {
   FIELDS.forEach(function (k) { d[k] = $(k).value.trim(); });
   d.ethnicity = $('ethnicity').value === 'Other' ? ($('ethOther').value.trim() || 'Other') : $('ethnicity').value;
   ['snap', 'ssi', 'medicaid', 'wic', 'tanf'].forEach(function (k) { d[k] = $(k).checked; });
+  ['adults', 'children'].forEach(function (k) { if (d[k] === 'more') d[k] = $(k + 'More').value.trim() || '?'; });
   if (d.income) d.income = d.income.replace(/[$,]/g, '').replace(/\.\d*$/, '');
   document.querySelectorAll('.bad').forEach(function (x) { x.classList.remove('bad'); });
   var p = problem(d);
@@ -177,7 +193,7 @@ function show(num, name, existing) {
   };
   $('f').hidden = true; $('done').hidden = false; $('done').focus(); window.scrollTo(0, 0);
 }
-$('again').onclick = function () { rid = newId(); $('f').reset(); $('ethBox').hidden = true; $('done').hidden = true; $('f').hidden = false; window.scrollTo(0, 0); $('first').focus(); };
+$('again').onclick = function () { rid = newId(); $('f').reset(); headTyped = false; ['ethBox', 'adultsBox', 'childrenBox'].forEach(function (b) { $(b).hidden = true; }); $('done').hidden = true; $('f').hidden = false; window.scrollTo(0, 0); $('first').focus(); };
 </script>
 </body>
 </html>
