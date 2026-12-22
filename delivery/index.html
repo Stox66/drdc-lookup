@@ -129,13 +129,13 @@ function choose(list) {
 }
 
 $('f').onsubmit = function (e) {
-  e.preventDefault();
+  e.preventDefault(); clear();
   var street = $('street').value.trim().replace(/\s*(,|#|\b(apt|apartment|unit|suite|ste|lot)\b\.?\s*#?\s*(\d\w*|[a-z]\d*)\s*$).*$/i, ''), zip = $('zip').value.trim().slice(0, 5);
   var p = !/^\d+\S*\s+\S/.test(street) ? ['street', 'Please enter your house number and street, like 100 Main Street.'] : !/^\d{5}$/.test(zip) ? ['zip', 'Please enter your 5-digit ZIP code.'] : null;
   ['street', 'zip'].forEach(function (k) { $(k).classList.toggle('bad', !!p && p[0] === k); });
   $('err').textContent = p ? p[1] : '';
   if (p) { $(p[0]).focus(); return; }
-  clear(); $('go').disabled = true; $('go').textContent = 'Checking…';
+  $('go').disabled = true; $('go').textContent = 'Checking…';
   find(street, zip).then(function (list) {
     var seen = {}; list = list.filter(function (m) { return !seen[m.name] && (seen[m.name] = true); });
     if (!list.length) say('', "We couldn't find that address", ['Check the spelling and ZIP code, and leave off any apartment number. If it still does not come up, call us at ' + PHONE + ' and we will check for you.']);
