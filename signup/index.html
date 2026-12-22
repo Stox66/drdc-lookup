@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up | Delaware Regional Dream Center</title>
+<meta name="description" content="Sign up before you visit and get your Dream Center number and QR code.">
+<link rel="icon" href="../icon-512.png">
+<style>
+  :root { --blue:#1f4e8c; --ink:#1b1f24; --mute:#566070; --line:#c9d1dc; --err:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:18px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif; background:#f4f6f9; color:var(--ink); }
+  header { background:var(--blue); color:#fff; padding:22px 20px; }
+  header div, main { max-width:720px; margin:0 auto; }
+  h1 { font-size:26px; line-height:1.2; margin:0; } header p { margin:6px 0 0; }
+  main { padding:20px; }
+  fieldset { border:0; margin:0 0 18px; padding:20px; background:#fff; border-radius:12px; min-width:0; }
+  legend { float:left; width:100%; font-size:20px; font-weight:700; margin-bottom:12px; padding:0; } legend + * { clear:both; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .wide { grid-column:1/-1; }
+  @media (max-width:560px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  label { display:block; font-size:16px; font-weight:600; margin-bottom:4px; }
+  .req::after { content:" (required)"; font-weight:400; color:var(--mute); }
+  input, select { width:100%; font:inherit; color:inherit; padding:11px 12px; min-height:50px; border:1px solid #8794a6; border-radius:8px; background:#fff; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline:3px solid #7fb0ee; outline-offset:1px; }
+  .bad { border:2px solid var(--err); }
+  .tick { display:flex; align-items:center; gap:12px; padding:10px 0; font-weight:400; font-size:18px; margin:0; }
+  .tick input { width:26px; height:26px; min-height:0; flex:none; }
+  .hint { color:var(--mute); font-size:16px; margin:0 0 12px; }
+  button { font:inherit; font-weight:700; min-height:54px; padding:12px 22px; border:0; border-radius:10px; background:var(--blue); color:#fff; width:100%; cursor:pointer; }
+  button:disabled { opacity:.6; } button.alt { background:#fff; color:var(--blue); border:2px solid var(--blue); margin-top:12px; }
+  #err { color:var(--err); font-weight:600; margin:0 0 12px; } #err:empty { display:none; }
+  .hp { position:absolute; left:-9999px; }
+  #done { background:#fff; border-radius:12px; padding:28px 20px; text-align:center; }
+  #done h2 { margin:0 0 6px; font-size:26px; } #card { width:min(320px,100%); height:auto; display:block; margin:16px auto; border:1px solid var(--line); border-radius:10px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><div><h1>Delaware Regional Dream Center</h1><p>Sign up here and get your number before you visit.</p></div></header>
+<main>
+<form id="f" novalidate>
+  <fieldset><legend>About you</legend><div class="grid">
+    <div><label class="req" for="first">First name</label><input id="first" maxlength="60" autocomplete="given-name"></div>
+    <div><label for="middle">Middle name</label><input id="middle" maxlength="40" autocomplete="additional-name"></div>
+    <div><label class="req" for="last">Last name</label><input id="last" maxlength="60" autocomplete="family-name"></div>
+    <div><label class="req" for="dob">Date of birth</label><input id="dob" type="date" min="1900-01-01" autocomplete="bday"></div>
+    <div><label for="gender">Gender</label><select id="gender" data-o="Female|Male"></select></div>
+    <div><label for="ethnicity">Ethnicity</label><select id="ethnicity"><option value="">Choose or skip</option><option>White</option><option value="African A">African American</option><option>Hispanic</option><option>Asian</option><option>Indian</option><option>Middle Eastern</option><option>Other</option></select></div>
+    <div class="wide" id="ethBox" hidden><label for="ethOther">Your ethnicity</label><input id="ethOther" maxlength="60"></div>
+  </div></fieldset>
+
+  <fieldset><legend>How to reach you</legend><div class="grid">
+    <div><label for="phone">Phone</label><input id="phone" type="tel" maxlength="20" autocomplete="tel"></div>
+    <div><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" autocapitalize="off"></div>
+    <div class="wide"><label for="street">Street address</label><input id="street" maxlength="120" autocomplete="address-line1"></div>
+    <div><label for="street2">Apartment or unit</label><input id="street2" maxlength="60" autocomplete="address-line2"></div>
+    <div><label for="city">City</label><input id="city" maxlength="60" autocomplete="address-level2"></div>
+    <div><label for="state">State</label><input id="state" maxlength="2" value="DE" autocomplete="address-level1"></div>
+    <div><label for="zip">ZIP code</label><input id="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code"></div>
+    <div><label for="county">County</label><select id="county" data-o="New Castle County|Kent County|Sussex County|Other"></select></div>
+    <div><label for="optin">Can we contact you about future events?</label><select id="optin"><option value="">Choose or skip</option><option>No</option><option value="Email">Yes, by email</option><option value="Text">Yes, by text</option><option value="Both">Yes, by email and text</option></select></div>
+  </div></fieldset>
+
+  <fieldset><legend>Your household</legend><div class="grid">
+    <div><label class="req" for="adults">Adults, including you</label><input id="adults" type="number" min="1" max="30" inputmode="numeric"></div>
+    <div><label for="children">Children</label><input id="children" type="number" min="0" max="30" inputmode="numeric"></div>
+    <div><label for="housing">Housing</label><select id="housing"><option value="">Choose or skip</option><option value="Rent">Rent</option><option value="Rent (room only)">Rent a room</option><option value="Own">Own</option><option value="Unsheltered">No housing right now</option></select></div>
+    <div><label for="income">Total monthly household income ($)</label><input id="income" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
+  </div></fieldset>
+
+  <fieldset><legend>Assistance you receive</legend><div>
+    <p class="hint">Check all that apply.</p>
+    <label class="tick"><input type="checkbox" id="snap"> SNAP (food stamps)</label>
+    <label class="tick"><input type="checkbox" id="ssi"> SSI or SSD</label>
+    <label class="tick"><input type="checkbox" id="medicaid"> Medicaid or Medicare</label>
+    <label class="tick"><input type="checkbox" id="wic"> WIC</label>
+    <label class="tick"><input type="checkbox" id="tanf"> TANF</label>
+  </div></fieldset>
+
+  <fieldset><legend>A few more questions</legend><div class="grid">
+    <div><label for="veteran">Are you a veteran?</label><select id="veteran" data-o="Yes|No"></select></div>
+    <div><label for="employed">Are you currently employed?</label><select id="employed" data-o="Yes|No"></select></div>
+    <div><label for="education">Education</label><select id="education" data-o="0-8th grade|9-12th grade|High School Diploma/GED|Some college/vocational|2-4 year degree|Graduate degree|Doctorate degree"></select></div>
+    <div><label for="disabled">Do you receive disability benefits?</label><select id="disabled" data-o="Yes|No"></select></div>
+    <div class="wide"><label for="immigrant">Are you an immigrant, refugee, or asylum seeker?</label><select id="immigrant" data-o="Yes|No"></select></div>
+  </div></fieldset>
+
+  <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+  <p id="err" role="alert"></p>
+  <button id="go" type="submit">Submit</button>
+  <p class="hint" style="margin-top:12px">Your answers go to Delaware Regional Dream Center staff. You will sign in person when you visit.</p>
+</form>
+
+<section id="done" hidden tabindex="-1">
+  <h2 id="doneTitle"></h2>
+  <p style="margin:0" id="doneMore"></p>
+  <p style="margin:0">Show this code or tell us your number when you arrive. Please save it now.</p>
+  <img id="card" alt="">
+  <button id="save" type="button">Save to my phone</button>
+  <button id="again" type="button" class="alt">Sign up another person</button>
+</section>
+</main>
+<script src="qrcode.js"></script>
+<script>
+// Address of the private receiver. It can add a person and return their number, nothing else.
+var API = 'https://script.google.com/macros/s/AKfycbx6lB8bDLrZkdLXk3-fFBII86f-hb300xv4fswcEAoG3W3NRHQOwCY2a9Yn8fhXFoDq/exec';
+var $ = function (id) { return document.getElementById(id); };
+document.querySelectorAll('select[data-o]').forEach(function (s) {
+  s.add(new Option('Choose or skip', ''));
+  s.dataset.o.split('|').forEach(function (o) { s.add(new Option(o, o)); });
+});
+$('dob').max = new Date().toISOString().slice(0, 10);
+$('ethnicity').onchange = function () { $('ethBox').hidden = this.value !== 'Other'; };
+
+var FIELDS = ['first','middle','last','dob','gender','phone','email','street','street2','city','state','zip','county','optin','adults','children','housing','income','veteran','employed','education','disabled','immigrant','website'];
+var rid = newId();
+function newId() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+
+/** First problem as [field, message], or null. The receiver checks everything again. */
+function problem(d) {
+  if (!d.first) return ['first', 'Please enter your first name.'];
+  if (!d.last) return ['last', 'Please enter your last name.'];
+  if (!d.dob || d.dob > $('dob').max || d.dob < '1900') return ['dob', 'Please enter your date of birth.'];
+  if (d.phone && d.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length !== 10) return ['phone', 'Please enter a 10-digit phone number.'];
+  if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return ['email', 'Please check your email address.'];
+  if (/Email|Both/.test(d.optin) && !d.email) return ['email', 'To hear from us by email, please enter your email address.'];
+  if (/Text|Both/.test(d.optin) && !d.phone) return ['phone', 'To hear from us by text, please enter your phone number.'];
+  if (!/^\d+$/.test(d.adults) || +d.adults < 1 || +d.adults > 30) return ['adults', 'Please enter how many adults live with you, including you.'];
+  if (d.children && (!/^\d+$/.test(d.children) || +d.children > 30)) return ['children', 'Please check the number of children.'];
+  if (d.income && (!/^\d+$/.test(d.income) || +d.income > 100000)) return ['income', 'Please enter your monthly income as a whole number.'];
+  return null;
+}
+
+$('f').onsubmit = function (e) {
+  e.preventDefault();
+  var d = { rid: rid };
+  FIELDS.forEach(function (k) { d[k] = $(k).value.trim(); });
+  d.ethnicity = $('ethnicity').value === 'Other' ? ($('ethOther').value.trim() || 'Other') : $('ethnicity').value;
+  ['snap', 'ssi', 'medicaid', 'wic', 'tanf'].forEach(function (k) { d[k] = $(k).checked; });
+  if (d.income) d.income = d.income.replace(/[$,]/g, '').replace(/\.\d*$/, '');
+  document.querySelectorAll('.bad').forEach(function (x) { x.classList.remove('bad'); });
+  var p = problem(d);
+  $('err').textContent = p ? p[1] : '';
+  if (p) { $(p[0]).classList.add('bad'); $(p[0]).focus(); return; }
+  $('go').disabled = true; $('go').textContent = 'Sending…';
+  fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) throw { shown: r.error };
+      show(r.number, d.first + ' ' + d.last, r.existing);
+    })
+    .catch(function (x) { $('err').textContent = x.shown || 'We could not reach the sign-up system. Check your internet and press Submit again.'; })
+    .then(function () { $('go').disabled = false; $('go').textContent = 'Submit'; });
+};
+
+/** Draw one picture with the name, number and QR code, so a saved copy has everything. */
+function show(num, name, existing) {
+  $('doneTitle').textContent = existing ? "You're already in our system" : "You're signed up";
+  $('doneMore').textContent = existing ? 'Your number is ' + num + '. If anything has changed, tell us when you visit.' : 'Your number is ' + num + '.';
+  var q = qrcode(0, 'M'); q.addData('DRDC-' + num); q.make();
+  var c = document.createElement('canvas'), x = c.getContext('2d'), W = 640, n = q.getModuleCount(), s = Math.floor(480 / n), off = Math.round((W - s * n) / 2);
+  c.width = W; c.height = 800; x.fillStyle = '#fff'; x.fillRect(0, 0, W, 800);
+  x.fillStyle = '#000'; for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(off + k * s, 110 + r * s, s, s);
+  x.textAlign = 'center'; x.fillStyle = '#1b1f24';
+  x.font = '600 28px system-ui,sans-serif'; x.fillText('Delaware Regional Dream Center', W / 2, 60);
+  x.font = '700 84px system-ui,sans-serif'; x.fillText('#' + num, W / 2, 660);
+  x.font = '400 32px system-ui,sans-serif'; x.fillText(name, W / 2, 725, W - 60);
+  $('card').src = c.toDataURL('image/png');
+  $('card').alt = 'QR code for number ' + num + ', ' + name;
+  $('save').onclick = function () {
+    c.toBlob(function (b) {
+      var file = new File([b], 'dream-center-' + num + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/.test(navigator.userAgent)) { navigator.share({ files: [file] }).catch(function () {}); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click();
+    });
+  };
+  $('f').hidden = true; $('done').hidden = false; $('done').focus(); window.scrollTo(0, 0);
+}
+$('again').onclick = function () { rid = newId(); $('f').reset(); $('ethBox').hidden = true; $('done').hidden = true; $('f').hidden = false; window.scrollTo(0, 0); $('first').focus(); };
+</script>
+</body>
+</html>
