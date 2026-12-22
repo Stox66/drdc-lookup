@@ -60,7 +60,7 @@ var MILES = 7.5;                        // straight-line distance
 var PHONE = '(302) 286-7406';
 
 var METERS = 1609.344, $ = function (id) { return document.getElementById(id); };
-var map = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile });
+var map = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile }).setView(CENTER, 10);   // a circle can only be measured once the map has a view
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
 var area = L.circle(CENTER, { radius: MILES * METERS, color: '#1f4e8c', weight: 3, fillOpacity: 0.12, interactive: false }).addTo(map);
 L.circleMarker(CENTER, { radius: 8, color: '#fff', weight: 2, fillColor: '#1f4e8c', fillOpacity: 1 }).addTo(map).bindTooltip('Dream Center', { permanent: true, direction: 'top', offset: [0, -6] });
