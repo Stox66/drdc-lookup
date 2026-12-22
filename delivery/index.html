@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do we deliver to you? | Delaware Regional Dream Center</title>
+<meta name="description" content="Check whether your address is in the Delaware Regional Dream Center delivery area.">
+<link rel="icon" href="../icon-512.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+  :root { --blue:#1f4e8c; --ink:#1b1f24; --mute:#566070; --err:#b3261e; --yes:#1b6b3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:18px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif; background:#f4f6f9; color:var(--ink); }
+  header { background:var(--blue); color:#fff; padding:22px 20px; }
+  header div, main { max-width:720px; margin:0 auto; }
+  h1 { font-size:26px; line-height:1.2; margin:0; } header p { margin:6px 0 0; }
+  main { padding:20px; }
+  form { background:#fff; border-radius:12px; padding:20px; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:14px; margin-bottom:14px; }
+  @media (max-width:560px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  label { display:block; font-size:16px; font-weight:600; margin-bottom:4px; }
+  input { width:100%; font:inherit; color:inherit; padding:11px 12px; min-height:50px; border:1px solid #8794a6; border-radius:8px; background:#fff; }
+  input:focus-visible, button:focus-visible { outline:3px solid #7fb0ee; outline-offset:1px; }
+  input.bad { border:2px solid var(--err); }
+  button { font:inherit; font-weight:700; min-height:54px; padding:12px 22px; border:0; border-radius:10px; background:var(--blue); color:#fff; width:100%; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  .hint { color:var(--mute); font-size:16px; margin:12px 0 0; }
+  #err { color:var(--err); font-weight:600; margin:0 0 12px; } #err:empty { display:none; }
+  #out { border-radius:12px; padding:20px; margin-bottom:18px; background:#fff; border:2px solid var(--mute); }
+  #out:empty { display:none; }
+  #out.yes { border-color:var(--yes); background:#eaf6ee; }
+  #out h2 { margin:0 0 6px; font-size:24px; line-height:1.25; } #out.yes h2 { color:var(--yes); }
+  #out p { margin:6px 0 0; overflow-wrap:anywhere; }
+  #out button { margin-top:10px; background:#fff; color:var(--blue); border:2px solid var(--blue); }
+  #map { height:440px; border-radius:12px; z-index:0; }
+  @media (max-width:560px) { #map { height:340px; } }
+</style>
+</head>
+<body>
+<header><div><h1>Do we deliver to you?</h1><p>Delaware Regional Dream Center delivers within 7.5 miles of our building in Newark.</p></div></header>
+<main>
+<form id="f" novalidate>
+  <div class="grid">
+    <div><label for="street">Street address</label><input id="street" maxlength="100" autocomplete="address-line1"></div>
+    <div><label for="zip">ZIP code</label><input id="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code"></div>
+  </div>
+  <p id="err" role="alert"></p>
+  <button id="go" type="submit">Check my address</button>
+  <p class="hint">We don't save your address. To find it on the map, it is sent to the U.S. Census Bureau's address lookup, and to OpenStreetMap if the Census Bureau can't find it.</p>
+</form>
+<div id="out" role="status"></div>
+<div id="map" role="region" aria-label="Map of the delivery area, a circle 7.5 miles around the Dream Center"></div>
+</main>
+<script src="leaflet.js"></script>
+<script>
+// The delivery area. To change it, edit these lines (and the wording above).
+var CENTER = [39.689328, -75.699416];   // 310 Ruthar Drive, Newark, DE 19711
+var MILES = 7.5;                        // straight-line distance
+
+var PHONE = '(302) 286-7406';
+
+var METERS = 1609.344, $ = function (id) { return document.getElementById(id); };
+var map = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile });
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+var area = L.circle(CENTER, { radius: MILES * METERS, color: '#1f4e8c', weight: 3, fillOpacity: 0.12, interactive: false }).addTo(map);
+L.circleMarker(CENTER, { radius: 8, color: '#fff', weight: 2, fillColor: '#1f4e8c', fillOpacity: 1 }).addTo(map).bindTooltip('Dream Center', { permanent: true, direction: 'top', offset: [0, -6] });
+map.fitBounds(area.getBounds());
+var pin = null;
+
+/** The Census service has no cross-site access, so it answers by calling a function we name. */
+function census(street, zip) {
+  return new Promise(function (ok, fail) {
+    var name = 'census' + Date.now(), s = document.createElement('script');
+    var timer = setTimeout(function () { end(fail); }, 12000);
+    function end(then, v) { clearTimeout(timer); s.remove(); window[name] = function () {}; then(v); }
+    window[name] = function (r) {
+      end(ok, ((r.result && r.result.addressMatches) || []).map(function (m) { return { name: m.matchedAddress, at: [m.coordinates.y, m.coordinates.x] }; }));
+    };
+    s.onerror = function () { end(fail); };
+    s.src = 'https://geocoding.geo.census.gov/geocoder/locations/address?' + new URLSearchParams({ street: street, zip: zip, benchmark: 'Public_AR_Current', format: 'jsonp', callback: name });
+    document.head.appendChild(s);
+  });
+}
+/** Second try. Only exact house matches count, since a long road can cross the edge of the area. */
+function osm(street, zip) {
+  return fetch('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ street: street, postalcode: zip, countrycodes: 'us', format: 'jsonv2', addressdetails: 1 }))
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (list) {
+      return list.filter(function (x) { return x.address && x.address.house_number && x.address.postcode && x.address.postcode.slice(0, 5) === zip; }).map(function (x) {
+        var a = x.address;
+        return { name: [a.house_number + ' ' + (a.road || ''), a.city || a.town || a.village || a.hamlet, a.state, a.postcode].filter(Boolean).join(', '), at: [+x.lat, +x.lon] };
+      });
+    });
+}
+function find(street, zip) {
+  var down = false;
+  return census(street, zip).catch(function () { down = true; return []; }).then(function (m) {
+    if (m.length) return m;
+    return osm(street, zip).then(function (o) { if (!o.length && down) throw 0; return o; });
+  });
+}
+
+function say(cls, title, lines) {
+  var o = $('out'); o.className = cls; o.textContent = '';
+  var h = document.createElement('h2'); h.textContent = title; o.appendChild(h);
+  lines.forEach(function (t) { var p = document.createElement('p'); 
+    var parts = t.split(PHONE); p.textContent = parts[0];   // the phone number becomes a tap-to-call link
+    if (parts.length > 1) { var a = document.createElement('a'); a.href = 'tel:+1' + PHONE.replace(/\D/g, ''); a.textContent = PHONE; p.append(a, parts[1]); }
+    o.appendChild(p);
+  });
+  o.scrollIntoView({ block: 'nearest' });
+}
+function clear() { $('out').textContent = ''; $('out').className = ''; if (pin) { pin.remove(); pin = null; } map.fitBounds(area.getBounds()); }
+
+function show(m) {
+  clear();
+  var miles = L.latLng(CENTER).distanceTo(m.at) / METERS, inside = miles <= MILES;
+  // Round away from the limit so 7.52 never reads as "7.5 miles, outside".
+  var d = (inside ? Math.floor(miles * 10) : Math.ceil(miles * 10)) / 10;
+  pin = L.circleMarker(m.at, { radius: 9, color: '#fff', weight: 2, fillColor: inside ? '#1b6b3a' : '#b3261e', fillOpacity: 1 }).addTo(map).bindTooltip('Your address', { permanent: true, direction: 'bottom', offset: [0, 6] });
+  map.fitBounds(area.getBounds().extend(m.at));
+  var where = m.name + ' is about ' + d + ' miles from us.';
+  if (inside) say('yes', 'Yes, we can deliver to you', ['Deliveries need to be scheduled through the Dream Center. Call ' + PHONE + ' to set one up.', where]);
+  else say('no', 'You are outside our delivery area', [where + ' We deliver within ' + MILES + ' miles.']);
+}
+function choose(list) {
+  say('', 'Which address is yours?', []);
+  list.forEach(function (m) { var b = document.createElement('button'); b.type = 'button'; b.textContent = m.name; b.onclick = function () { show(m); }; $('out').appendChild(b); });
+}
+
+$('f').onsubmit = function (e) {
+  e.preventDefault();
+  var street = $('street').value.trim().replace(/\s*(,|#|\b(apt|apartment|unit|suite|ste|lot)\b\.?\s*#?\s*\w+\s*$).*$/i, ''), zip = $('zip').value.trim().slice(0, 5);
+  var p = !/^\d+\S*\s+\S/.test(street) ? ['street', 'Please enter your house number and street, like 100 Main Street.'] : !/^\d{5}$/.test(zip) ? ['zip', 'Please enter your 5-digit ZIP code.'] : null;
+  ['street', 'zip'].forEach(function (k) { $(k).classList.toggle('bad', !!p && p[0] === k); });
+  $('err').textContent = p ? p[1] : '';
+  if (p) { $(p[0]).focus(); return; }
+  clear(); $('go').disabled = true; $('go').textContent = 'Checking…';
+  find(street, zip).then(function (list) {
+    var seen = {}; list = list.filter(function (m) { return !seen[m.name] && (seen[m.name] = true); });
+    if (!list.length) say('', "We couldn't find that address", ['Check the spelling and ZIP code, and leave off any apartment number. If it still does not come up, call us at ' + PHONE + ' and we will check for you.']);
+    else if (list.length === 1) show(list[0]);
+    else choose(list);
+  }).catch(function () { $('err').textContent = 'The address lookup is not answering right now. Please try again in a minute.'; })
+    .then(function () { $('go').disabled = false; $('go').textContent = 'Check my address'; });
+};
+</script>
+</body>
+</html>
