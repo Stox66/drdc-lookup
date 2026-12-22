@@ -19,7 +19,6 @@
   .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .wide { grid-column:1/-1; }
   @media (max-width:560px) { .grid { grid-template-columns:minmax(0,1fr); } }
   label { display:block; font-size:16px; font-weight:600; margin-bottom:4px; }
-  .req::after { content:" (required)"; font-weight:400; color:var(--mute); }
   input, select { width:100%; font:inherit; color:inherit; padding:11px 12px; min-height:50px; border:1px solid #8794a6; border-radius:8px; background:#fff; }
   input:focus-visible, select:focus-visible, button:focus-visible { outline:3px solid #7fb0ee; outline-offset:1px; }
   .bad { border:2px solid var(--err); }
@@ -29,6 +28,11 @@
   button { font:inherit; font-weight:700; min-height:54px; padding:12px 22px; border:0; border-radius:10px; background:var(--blue); color:#fff; width:100%; cursor:pointer; }
   button:disabled { opacity:.6; } button.alt { background:#fff; color:var(--blue); border:2px solid var(--blue); margin-top:12px; }
   #err { color:var(--err); font-weight:600; margin:0 0 12px; } #err:empty { display:none; }
+  .none { font-size:16px; padding:8px 0 0; } input:disabled { background:#eceff3; }
+  .fix { color:var(--err); font-size:16px; font-weight:600; margin:4px 0 0; }
+  #todo { background:#fff; border:2px solid var(--err); border-radius:12px; padding:18px 20px; margin:0 0 18px; scroll-margin-top:12px; } #todo:focus { outline:none; }
+  #todo h2 { margin:0; font-size:20px; color:var(--err); } #todo p { margin:4px 0 8px; } #todo ul { margin:0; padding-left:20px; } #todo li { padding:5px 0; }
+  #todo a { color:var(--blue); font-weight:600; } #todo .ok { text-decoration:line-through; color:var(--mute); }
   .more { margin-top:10px; }
   .hp { position:absolute; left:-9999px; }
   #done { background:#fff; border-radius:12px; padding:28px 20px; text-align:center; }
@@ -41,51 +45,54 @@
 <header><div><h1>Delaware Regional Dream Center</h1><p>Sign up here and get your number before you visit.</p></div></header>
 <main>
 <form id="f" novalidate>
+  <p style="margin:0 0 16px">Please answer every question. If something doesn't apply to you, check the box that says so.</p>
+  <section id="todo" hidden tabindex="-1" role="alert"><h2 id="todoTitle"></h2><p>Tap one to go to it.</p><ul id="todoList"></ul></section>
   <fieldset><legend>About you</legend><div class="grid">
-    <div><label class="req" for="first">First name</label><input id="first" maxlength="60" autocomplete="given-name"></div>
-    <div><label for="middle">Middle name</label><input id="middle" maxlength="40" autocomplete="additional-name"></div>
-    <div><label class="req" for="last">Last name</label><input id="last" maxlength="60" autocomplete="family-name"></div>
-    <div><label class="req" for="dob">Date of birth</label><input id="dob" type="date" min="1900-01-01" autocomplete="bday"></div>
-    <div><label for="gender">Gender</label><select id="gender" data-o="Female|Male"></select></div>
-    <div><label for="ethnicity">Ethnicity</label><select id="ethnicity"><option value="">Choose or skip</option><option>White</option><option value="African A">African American</option><option>Hispanic</option><option>Asian</option><option>Indian</option><option>Middle Eastern</option><option>Other</option></select></div>
+    <div><label for="first">First name</label><input id="first" maxlength="60" autocomplete="given-name"></div>
+    <div><label for="middle">Middle name</label><input id="middle" maxlength="40" autocomplete="additional-name"><label class="tick none"><input type="checkbox" data-none="middle"> I don't have one</label></div>
+    <div><label for="last">Last name</label><input id="last" maxlength="60" autocomplete="family-name"></div>
+    <div><label for="dob">Date of birth</label><input id="dob" type="date" min="1900-01-01" autocomplete="bday"></div>
+    <div><label for="gender">Gender</label><select id="gender" data-o="Female|Male|Prefer not to say"></select></div>
+    <div><label for="ethnicity">Ethnicity</label><select id="ethnicity"><option value="">Choose</option><option>White</option><option value="African A">African American</option><option>Hispanic</option><option>Asian</option><option>Indian</option><option>Middle Eastern</option><option>Other</option><option value="Prefer Not to Say">Prefer not to say</option></select></div>
     <div class="wide" id="ethBox" hidden><label for="ethOther">Your ethnicity</label><input id="ethOther" maxlength="60"></div>
   </div></fieldset>
 
   <fieldset><legend>How to reach you</legend><div class="grid">
-    <div><label for="phone">Phone</label><input id="phone" type="tel" maxlength="20" autocomplete="tel"></div>
-    <div><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" autocapitalize="off"></div>
-    <div class="wide"><label for="street">Street address</label><input id="street" maxlength="120" autocomplete="address-line1"></div>
-    <div><label for="street2">Apartment or unit</label><input id="street2" maxlength="60" autocomplete="address-line2"></div>
+    <div><label for="phone">Phone</label><input id="phone" type="tel" maxlength="20" autocomplete="tel"><label class="tick none"><input type="checkbox" data-none="phone"> I don't have one</label></div>
+    <div><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" autocapitalize="off"><label class="tick none"><input type="checkbox" data-none="email"> I don't have one</label></div>
+    <div class="wide"><label for="street">Street address</label><input id="street" maxlength="120" autocomplete="address-line1"><label class="tick none"><input type="checkbox" data-none="street street2 zip"> I don't have an address right now</label></div>
+    <div><label for="street2">Apartment or unit</label><input id="street2" maxlength="60" autocomplete="address-line2"><label class="tick none"><input type="checkbox" data-none="street2"> I don't have one</label></div>
     <div><label for="city">City</label><input id="city" maxlength="60" autocomplete="address-level2"></div>
     <div><label for="state">State</label><input id="state" maxlength="2" value="DE" autocomplete="address-level1"></div>
     <div><label for="zip">ZIP code</label><input id="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code"></div>
     <div><label for="county">County</label><select id="county" data-o="New Castle County|Kent County|Sussex County|Other"></select></div>
-    <div><label for="optin">Can we contact you about future events?</label><select id="optin"><option value="">Choose or skip</option><option>No</option><option value="Email">Yes, by email</option><option value="Text">Yes, by text</option><option value="Both">Yes, by email and text</option></select></div>
+    <div><label for="optin">Can we contact you about future events?</label><select id="optin"><option value="">Choose</option><option>No</option><option value="Email">Yes, by email</option><option value="Text">Yes, by text</option><option value="Both">Yes, by email and text</option></select></div>
   </div></fieldset>
 
   <fieldset><legend>Your household</legend><div class="grid">
     <div class="wide"><label for="head">Head of household</label><input id="head" maxlength="120" autocomplete="off"><p class="hint" style="margin:4px 0 0">This is you unless you change it.</p></div>
-    <div><label class="req" for="adults">Adults, including you</label><select id="adults" data-n="1"></select><div class="more" id="adultsBox" hidden><label for="adultsMore">How many adults?</label><input id="adultsMore" type="number" min="13" max="99" inputmode="numeric"></div></div>
+    <div><label for="adults">Adults, including you</label><select id="adults" data-n="1"></select><div class="more" id="adultsBox" hidden><label for="adultsMore">How many adults?</label><input id="adultsMore" type="number" min="13" max="99" inputmode="numeric"></div></div>
     <div><label for="children">Children</label><select id="children" data-n="0"></select><div class="more" id="childrenBox" hidden><label for="childrenMore">How many children?</label><input id="childrenMore" type="number" min="13" max="99" inputmode="numeric"></div></div>
-    <div><label for="housing">Housing</label><select id="housing"><option value="">Choose or skip</option><option value="Rent">Rent</option><option value="Rent (room only)">Rent a room</option><option value="Own">Own</option><option value="Unsheltered">No housing right now</option></select></div>
-    <div><label for="income">Total monthly household income ($)</label><input id="income" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
+    <div><label for="housing">Housing</label><select id="housing"><option value="">Choose</option><option value="Rent">Rent</option><option value="Rent (room only)">Rent a room</option><option value="Own">Own</option><option value="Staying with family/friends">Staying with family or friends</option><option value="Unsheltered">No housing right now</option></select></div>
+    <div><label for="income">Total monthly household income ($)</label><input id="income" type="number" min="0" max="100000" step="1" inputmode="numeric"><label class="tick none"><input type="checkbox" data-none="income"> Prefer not to say</label></div>
   </div></fieldset>
 
   <fieldset><legend>Assistance you receive</legend><div>
-    <p class="hint">Check all that apply.</p>
+    <p class="hint" id="aidHint">Check all that apply.</p>
     <label class="tick"><input type="checkbox" id="snap"> SNAP (food stamps)</label>
     <label class="tick"><input type="checkbox" id="ssi"> SSI or SSD</label>
     <label class="tick"><input type="checkbox" id="medicaid"> Medicaid or Medicare</label>
     <label class="tick"><input type="checkbox" id="wic"> WIC</label>
     <label class="tick"><input type="checkbox" id="tanf"> TANF</label>
+    <label class="tick"><input type="checkbox" id="aidNone" data-none="assist"> None of these</label>
   </div></fieldset>
 
   <fieldset><legend>A few more questions</legend><div class="grid">
     <div><label for="veteran">Are you a veteran?</label><select id="veteran" data-o="Yes|No"></select></div>
     <div><label for="employed">Are you currently employed?</label><select id="employed" data-o="Yes|No"></select></div>
-    <div><label for="education">Education</label><select id="education" data-o="0-8th grade|9-12th grade|High School Diploma/GED|Some college/vocational|2-4 year degree|Graduate degree|Doctorate degree"></select></div>
-    <div><label for="disabled">Do you receive disability benefits?</label><select id="disabled" data-o="Yes|No"></select></div>
-    <div class="wide"><label for="immigrant">Are you an immigrant, refugee, or asylum seeker?</label><select id="immigrant" data-o="Yes|No"></select></div>
+    <div><label for="education">Education</label><select id="education" data-o="0-8th grade|9-12th grade|High School Diploma/GED|Some college/vocational|2-4 year degree|Graduate degree|Doctorate degree|Prefer not to say"></select></div>
+    <div><label for="disabled">Do you receive disability benefits?</label><select id="disabled" data-o="Yes|No|Prefer not to say"></select></div>
+    <div class="wide"><label for="immigrant">Are you an immigrant, refugee, or asylum seeker?</label><select id="immigrant" data-o="Yes|No|Prefer not to say"></select></div>
   </div></fieldset>
 
   <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
@@ -109,7 +116,7 @@
 var API = 'https://script.google.com/macros/s/AKfycbx6lB8bDLrZkdLXk3-fFBII86f-hb300xv4fswcEAoG3W3NRHQOwCY2a9Yn8fhXFoDq/exec';
 var $ = function (id) { return document.getElementById(id); };
 document.querySelectorAll('select[data-o]').forEach(function (s) {
-  s.add(new Option('Choose or skip', ''));
+  s.add(new Option('Choose', ''));
   s.dataset.o.split('|').forEach(function (o) { s.add(new Option(o, o)); });
 });
 document.querySelectorAll('select[data-n]').forEach(function (s) {
@@ -127,38 +134,122 @@ $('head').onblur = fillHead;
 $('dob').max = new Date().toISOString().slice(0, 10);
 $('ethnicity').onchange = function () { $('ethBox').hidden = this.value !== 'Other'; };
 
-var FIELDS = ['first','middle','last','dob','gender','phone','email','street','street2','city','state','zip','county','optin','head','adults','children','housing','income','veteran','employed','education','disabled','immigrant','website'];
+var FIELDS = ['first','middle','last','dob','gender','ethnicity','phone','email','street','street2','city','state','zip','county','optin','head','adults','children','housing','income','veteran','employed','education','disabled','immigrant','website'];
 var rid = newId();
 function newId() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
 
-/** First problem as [field, message], or null. The receiver checks everything again. */
-function problem(d) {
-  if (!d.first) return ['first', 'Please enter your first name.'];
-  if (!d.last) return ['last', 'Please enter your last name.'];
-  if (!d.dob || d.dob > $('dob').max || d.dob < '1900') return ['dob', 'Please enter your date of birth.'];
-  if (d.phone && d.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length !== 10) return ['phone', 'Please enter a 10-digit phone number.'];
-  if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return ['email', 'Please check your email address.'];
-  if (/Email|Both/.test(d.optin) && !d.email) return ['email', 'To hear from us by email, please enter your email address.'];
-  if (/Text|Both/.test(d.optin) && !d.phone) return ['phone', 'To hear from us by text, please enter your phone number.'];
-  if (!d.adults) return ['adults', 'Please choose how many adults are in your household, including you.'];
-  if (!/^\d+$/.test(d.adults) || +d.adults < 1 || +d.adults > 99) return ['adultsMore', 'Please enter the number of adults.'];
-  if (d.children && (!/^\d+$/.test(d.children) || +d.children > 99)) return ['childrenMore', 'Please enter the number of children.'];
-  if (d.income && (!/^\d+$/.test(d.income) || +d.income > 100000)) return ['income', 'Please enter your monthly income as a whole number.'];
-  return null;
+/** What the person said they don't have, by question. "No address" also covers the apartment and ZIP code. */
+function noneList() {
+  var out = [];
+  document.querySelectorAll('[data-none]').forEach(function (b) { if (b.checked) out = out.concat(b.dataset.none.split(' ')); });
+  return out;
 }
+/** Ticking "I don't have one" clears and closes the box it belongs to. */
+document.querySelectorAll('[data-none]').forEach(function (b) {
+  b.addEventListener('change', closeBoxes);
+});
+function closeBoxes() {
+  var no = noneList();
+  ['middle', 'phone', 'email', 'street', 'street2', 'zip', 'income'].forEach(function (k) {
+    var off = no.indexOf(k) >= 0; $(k).disabled = off; if (off) $(k).value = '';
+  });
+  var na = document.querySelector('[data-none="street street2 zip"]').checked, apt = document.querySelector('[data-none="street2"]');
+  apt.disabled = na; if (na) apt.checked = false;
+}
+var AID = ['snap', 'ssi', 'medicaid', 'wic', 'tanf'];
+$('aidNone').addEventListener('change', function () { if (this.checked) AID.forEach(function (k) { $(k).checked = false; }); });
+AID.forEach(function (k) { $(k).addEventListener('change', function () { if (this.checked) $('aidNone').checked = false; }); });
+
+function answers() {
+  var d = { rid: rid, no: noneList() };
+  FIELDS.forEach(function (k) { d[k] = $(k).value.trim(); });
+  if (d.ethnicity === 'Other') d.ethnicity = $('ethOther').value.trim() || '?';
+  AID.forEach(function (k) { d[k] = $(k).checked; });
+  ['adults', 'children'].forEach(function (k) { if (d[k] === 'more') d[k] = $(k + 'More').value.trim() || '?'; });
+  d.income = d.income.replace(/\.\d*$/, '');
+  return d;
+}
+
+/** Everything still to fix, in page order: [box to go to, question, what to do]. The receiver checks everything again. */
+function problems(d) {
+  var out = [], digits = d.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  function add(id, name, msg) { out.push([id, name, msg]); }
+  function none(k) { return d.no.indexOf(k) >= 0; }
+  function pick(k, name) { if (!d[k]) add(k, name, 'Choose an answer.'); }
+  if (!d.first) add('first', 'First name', 'Enter your first name.');
+  if (!d.middle && !none('middle')) add('middle', 'Middle name', 'Enter your middle name, or check "I don\'t have one".');
+  if (!d.last) add('last', 'Last name', 'Enter your last name.');
+  if (!d.dob || d.dob > $('dob').max || d.dob < '1900') add('dob', 'Date of birth', 'Enter your date of birth.');
+  pick('gender', 'Gender');
+  pick('ethnicity', 'Ethnicity');
+  if (d.ethnicity === '?') add('ethOther', 'Your ethnicity', 'Type your ethnicity.');
+  if (digits.length !== 10 && !none('phone')) add('phone', 'Phone', d.phone ? 'Enter all 10 digits, with the area code.' : 'Enter your phone number, or check "I don\'t have one".');
+  else if (/Text|Both/.test(d.optin) && !d.phone) add('optin', 'Contact about future events', 'You chose text, but gave no phone number. Enter one or change this answer.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) && !none('email')) add('email', 'Email', d.email ? 'Check your email address. It should look like name@example.com.' : 'Enter your email, or check "I don\'t have one".');
+  else if (/Email|Both/.test(d.optin) && !d.email) add('optin', 'Contact about future events', 'You chose email, but gave no email address. Enter one or change this answer.');
+  if (!d.street && !none('street')) add('street', 'Street address', 'Enter your street address, or check "I don\'t have an address right now".');
+  if (!d.street2 && !none('street2')) add('street2', 'Apartment or unit', 'Enter it, or check "I don\'t have one".');
+  if (!d.city) add('city', 'City', 'Enter your city.');
+  if (!/^[A-Za-z]{2}$/.test(d.state)) add('state', 'State', 'Enter the 2-letter state, such as DE.');
+  if (!/^\d{5}(-\d{4})?$/.test(d.zip) && !none('zip')) add('zip', 'ZIP code', 'Enter your 5-digit ZIP code.');
+  pick('county', 'County');
+  pick('optin', 'Contact about future events');
+  if (!d.head) add('head', 'Head of household', 'Enter the name of the head of household.');
+  if (!d.adults) add('adults', 'Adults', 'Choose how many adults, including you.');
+  else if (!/^\d+$/.test(d.adults) || +d.adults < 1 || +d.adults > 99) add('adultsMore', 'How many adults', 'Enter the number of adults.');
+  if (!d.children) add('children', 'Children', 'Choose how many children. Choose 0 if there are none.');
+  else if (!/^\d+$/.test(d.children) || +d.children > 99) add('childrenMore', 'How many children', 'Enter the number of children.');
+  pick('housing', 'Housing');
+  if ((!/^\d+$/.test(d.income) || +d.income > 100000) && !none('income')) add('income', 'Monthly household income', 'Enter a whole dollar amount (0 is fine), or check "Prefer not to say".');
+  if (!none('assist') && !AID.some(function (k) { return d[k]; })) add('snap', 'Assistance you receive', 'Check all that apply, or check "None of these".');
+  pick('veteran', 'Are you a veteran?');
+  pick('employed', 'Are you currently employed?');
+  pick('education', 'Education');
+  pick('disabled', 'Do you receive disability benefits?');
+  pick('immigrant', 'Are you an immigrant, refugee, or asylum seeker?');
+  return out;
+}
+
+/** Red note under each question that still needs an answer. */
+function mark(list) {
+  document.querySelectorAll('.bad').forEach(function (x) { x.classList.remove('bad'); x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+  document.querySelectorAll('.fix').forEach(function (x) { x.remove(); });
+  list.forEach(function (p) {
+    var box = $(p[0]), note = document.createElement('p');
+    if (box.classList.contains('bad')) return;
+    note.className = 'fix'; note.id = p[0] + 'Fix'; note.textContent = p[2];
+    box.classList.add('bad'); box.setAttribute('aria-invalid', 'true'); box.setAttribute('aria-describedby', note.id);
+    if (p[0] === 'snap') $('aidHint').after(note); else box.after(note);
+  });
+}
+/** The list at the top. Each line goes to its question. */
+function summary(list) {
+  $('todoTitle').textContent = list.length === 1 ? '1 question still needs an answer' : list.length + ' questions still need an answer';
+  $('todoList').textContent = '';
+  list.forEach(function (p) {
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + p[0]; a.dataset.id = p[0]; a.textContent = p[1];
+    a.onclick = function (e) { e.preventDefault(); var b = $(p[0]); b.focus({ preventScroll: true }); (b.closest('.grid > div') || b.closest('fieldset')).scrollIntoView({ block: 'center' }); };
+    li.append(a, (/\?$/.test(p[1]) ? ' ' : ': ') + p[2]); $('todoList').append(li);
+  });
+  $('todo').hidden = !list.length;
+}
+var tried = false;
+// After a first try, clear each red note as its question is answered, and cross it off the list.
+$('f').addEventListener('change', function () {
+  if (!tried) return;
+  var list = problems(answers()), left = list.map(function (p) { return p[0]; });
+  mark(list);
+  $('todoList').querySelectorAll('a').forEach(function (a) { a.parentNode.classList.toggle('ok', left.indexOf(a.dataset.id) < 0); });
+});
 
 $('f').onsubmit = function (e) {
   e.preventDefault();
-  var d = { rid: rid };
-  FIELDS.forEach(function (k) { d[k] = $(k).value.trim(); });
-  d.ethnicity = $('ethnicity').value === 'Other' ? ($('ethOther').value.trim() || 'Other') : $('ethnicity').value;
-  ['snap', 'ssi', 'medicaid', 'wic', 'tanf'].forEach(function (k) { d[k] = $(k).checked; });
-  ['adults', 'children'].forEach(function (k) { if (d[k] === 'more') d[k] = $(k + 'More').value.trim() || '?'; });
-  if (d.income) d.income = d.income.replace(/[$,]/g, '').replace(/\.\d*$/, '');
-  document.querySelectorAll('.bad').forEach(function (x) { x.classList.remove('bad'); });
-  var p = problem(d);
-  $('err').textContent = p ? p[1] : '';
-  if (p) { $(p[0]).classList.add('bad'); $(p[0]).focus(); return; }
+  fillHead();
+  var d = answers(), list = problems(d);
+  tried = true; $('err').textContent = '';
+  mark(list); summary(list);
+  if (list.length) { $('todo').focus({ preventScroll: true }); $('todo').scrollIntoView({ block: 'start' }); return; }
   $('go').disabled = true; $('go').textContent = 'Sending…';
   fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
     .then(function (r) { return r.json(); })
@@ -193,7 +284,7 @@ function show(num, name, existing) {
   };
   $('f').hidden = true; $('done').hidden = false; $('done').focus(); window.scrollTo(0, 0);
 }
-$('again').onclick = function () { rid = newId(); $('f').reset(); headTyped = false; ['ethBox', 'adultsBox', 'childrenBox'].forEach(function (b) { $(b).hidden = true; }); $('done').hidden = true; $('f').hidden = false; window.scrollTo(0, 0); $('first').focus(); };
+$('again').onclick = function () { rid = newId(); $('f').reset(); headTyped = false; tried = false; closeBoxes(); mark([]); summary([]); ['ethBox', 'adultsBox', 'childrenBox'].forEach(function (b) { $(b).hidden = true; }); $('done').hidden = true; $('f').hidden = false; window.scrollTo(0, 0); $('first').focus(); };
 </script>
 </body>
 </html>
