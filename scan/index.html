@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan QR code | DRDC Lookup</title>
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column; font:20px/1.4 -apple-system,system-ui,sans-serif; background:#14233a; color:#fff; }
+  p { margin:0; padding:16px 20px; text-align:center; }
+  #view { flex:1; min-height:0; position:relative; }
+  video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  footer { padding:16px 20px; display:flex; gap:12px; }
+  a, button { flex:1; font:inherit; font-weight:600; text-align:center; padding:14px; min-height:52px; border:0; border-radius:10px; background:#fff; color:#1f4e8c; text-decoration:none; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<p id="msg" role="status">Starting the camera…</p>
+<div id="view"><video id="v" playsinline muted autoplay></video></div>
+<footer><button id="retry" type="button" hidden>Try again</button><a id="back" href="#">Back to the app</a></footer>
+<script src="jsQR.js"></script>
+<script>
+// Reads a sign-up QR code ("DRDC-<number>") and hands only the number to the staff app,
+// which still asks for the Google account and PIN. Nothing is saved or sent anywhere else.
+var APP = 'https://script.google.com/macros/s/AKfycbxETFHfWi32DuQKmCBa7vUupJ94JmmSXKvSA8xBUVod5Fuhz32sHAe9KkF9cWH1Tea_aA/exec';
+var $ = function (id) { return document.getElementById(id); }, v = $('v'), stream = null, done = false, busy = false;
+var c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+$('back').href = APP;
+function say(t) { $('msg').textContent = t; }
+function stop() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+
+function start() {
+  $('retry').hidden = true; say('Starting the camera…'); stop();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('This browser can\'t scan live. Go back and tap Take a photo instead.'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
+    .then(function (s) { stream = s; v.srcObject = s; return v.play(); })
+    .then(function () { say('Point the camera at the QR code. It opens by itself.'); })
+    .catch(function (e) {
+      $('retry').hidden = false;
+      say(e && e.name === 'NotAllowedError' ? 'The camera is blocked. Tap Try again and choose Allow, or go back and tap Take a photo instead.'
+                                            : 'The camera didn\'t start. Tap Try again, or go back and tap Take a photo instead.');
+    });
+}
+function look() {
+  if (done || busy || !stream || v.readyState < 2 || !v.videoWidth) return;
+  busy = true;
+  try {
+    var s = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight));
+    c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+    x.drawImage(v, 0, 0, c.width, c.height);
+    var hit = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+    if (hit && hit.data) {
+      var m = hit.data.trim().match(/^DRDC-(\d{1,6})$/);
+      if (m) { done = true; stop(); say('Found #' + m[1] + '. Opening…'); location.replace(APP + '?scan=' + m[1]); }
+      else say('That isn\'t a Dream Center sign-up code.');
+    }
+  } finally { busy = false; }
+}
+$('retry').onclick = start;
+setInterval(look, 150);
+// Coming back to this page, or waking the iPad, needs the camera started again.
+window.addEventListener('pageshow', function (e) { if (e.persisted) { done = false; start(); } });
+document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!done) start(); });
+window.addEventListener('pagehide', stop);
+start();
+</script>
+</body>
+</html>
