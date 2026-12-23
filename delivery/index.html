@@ -37,7 +37,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>Do we deliver to you?</h1><p>Delaware Regional Dream Center delivers within 7.5 miles of our building in Newark.</p></div></header>
+<header><div><h1>Do we deliver to you?</h1><p>Delaware Regional Dream Center delivers within 7 miles of our building in Newark.</p></div></header>
 <main>
 <form id="f" novalidate>
   <div class="grid">
@@ -49,13 +49,13 @@
   <p class="hint">We don't save your address. To find it on the map, it is sent to the U.S. Census Bureau's address lookup, and to OpenStreetMap if the Census Bureau can't find it.</p>
 </form>
 <div id="out" role="status"></div>
-<div id="map" role="region" aria-label="Map of the delivery area, a circle 7.5 miles around the Dream Center"></div>
+<div id="map" role="region" aria-label="Map of the delivery area, a circle 7 miles around the Dream Center"></div>
 </main>
 <script src="leaflet.js"></script>
 <script>
 // The delivery area. To change it, edit these lines (and the wording above).
 var CENTER = [39.689328, -75.699416];   // 310 Ruthar Drive, Newark, DE 19711
-var MILES = 7.5;                        // straight-line distance
+var MILES = 7;                          // straight-line distance
 
 var PHONE = '(302) 286-7406';
 
@@ -115,7 +115,7 @@ function clear() { $('out').textContent = ''; $('out').className = ''; if (pin) 
 function show(m) {
   clear();
   var miles = L.latLng(CENTER).distanceTo(m.at) / METERS, inside = miles <= MILES;
-  // Round away from the limit so 7.52 never reads as "7.5 miles, outside".
+  // Round away from the limit so 7.02 never reads as "7 miles, outside".
   var d = (inside ? Math.floor(miles * 10) : Math.ceil(miles * 10)) / 10;
   pin = L.circleMarker(m.at, { radius: 9, color: '#fff', weight: 2, fillColor: inside ? '#1b6b3a' : '#b3261e', fillOpacity: 1 }).addTo(map).bindTooltip('Your address', { permanent: true, direction: 'bottom', offset: [0, 6] });
   map.fitBounds(area.getBounds().extend(m.at));
